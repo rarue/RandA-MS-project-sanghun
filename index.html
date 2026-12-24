@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173d34">
+<title>진주 한바퀴 | 진주 지도</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{--forest:#173d34;--green:#24765a;--green-soft:#e9f3ee;--ink:#1f302b;--muted:#74827c;--line:#e4eae6;--paper:#fff;--bg:#f3f6f4;--amber:#b87822;--red:#bd5148;--blue:#3b78b5;--shadow:0 8px 28px rgba(24,52,41,.09)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,"Pretendard","Noto Sans KR",Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}
+.topbar{height:66px;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1400px)/2));gap:18px}.brand{display:flex;align-items:center;gap:11px;min-width:190px}.brand-mark{width:36px;height:36px;border:1px solid #ffffff4a;border-radius:12px;display:grid;place-items:center;background:#ffffff12;font-size:19px}.brand-name{font-size:18px;font-weight:850;letter-spacing:-.5px}.brand-sub{font-size:9px;letter-spacing:1.8px;color:#b9d9c9;margin-top:3px}.top-note{font-size:11px;color:#d6e7de;text-align:right}
+.nav{position:sticky;top:0;z-index:900;display:flex;gap:7px;padding:10px max(22px,calc((100vw - 1400px)/2));background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 10px #18342a08}.tab{border:1px solid transparent;border-radius:9px;background:transparent;color:#63736b;padding:9px 15px;font-size:12px;font-weight:750}.tab:hover{background:#f5f8f6}.tab.active{color:var(--forest);background:var(--green-soft);border-color:#d5e8dc}
+.shell{max-width:1400px;margin:0 auto;padding:16px 18px 18px;display:grid;grid-template-columns:390px minmax(0,1fr);gap:14px;align-items:stretch}.side{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 2px 8px #1e3d2e07;max-height:calc(100vh - 116px);overflow:auto}.view{display:none}.view.active{display:block}.eyebrow{color:#67917b;font-size:9px;letter-spacing:1.9px;font-weight:850;margin:0 0 8px}.heading{font-size:22px;line-height:1.35;letter-spacing:-.7px;margin:0 0 7px;font-weight:850}.heading em{font-style:normal;color:var(--green)}.intro{font-size:11px;color:var(--muted);line-height:1.7;margin:0 0 14px}.search-row{display:flex;gap:7px}.field{width:100%;height:41px;border:1px solid var(--line);border-radius:9px;padding:0 11px;font-size:12px;outline:none;background:#fff;color:var(--ink);min-width:0}.field:focus{border-color:#82ad96;box-shadow:0 0 0 3px #e7f2eb}.btn{border:1px solid var(--line);background:#fff;color:#53645b;border-radius:8px;padding:8px 10px;font-size:10px;font-weight:700;white-space:nowrap}.btn:hover{border-color:#b8d2c2;background:#f8fbf9}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn.dark{background:var(--forest);border-color:var(--forest);color:#fff}.btn.soft{background:var(--green-soft);border-color:#dcebe1;color:var(--green)}.btn.small{padding:6px 8px;font-size:9px}.filters{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0}.chip{border:1px solid var(--line);background:#fff;color:#66756d;border-radius:30px;padding:6px 10px;font-size:10px}.chip.active{background:var(--forest);border-color:var(--forest);color:#fff}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 9px;font-size:12px;font-weight:850}.count{border-radius:30px;padding:4px 8px;background:#f0f4f1;color:#66776d;font-size:9px;font-weight:700}.cards{display:flex;flex-direction:column;gap:8px}.place-card{border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:#fff;transition:border-color .15s,box-shadow .15s}.place-card:hover{border-color:#c8dbcf;box-shadow:0 3px 12px #163f2c0c}.place-top{display:flex;gap:8px;align-items:flex-start}.place-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:#f0f5f1;font-size:15px}.place-main{min-width:0;flex:1}.place-name{font-size:12px;font-weight:850;margin:1px 0 4px;line-height:1.35}.place-desc{font-size:10px;color:var(--muted);line-height:1.5;margin:0}.place-address{font-size:9px;color:#849089;margin-top:4px;line-height:1.45}.tag{display:inline-block;font-size:8px;padding:3px 6px;border-radius:20px;background:#f0f4f1;color:#5a7565;margin-top:6px}.place-actions{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 0 37px}.empty{padding:16px 10px;border:1px dashed #dce5df;border-radius:10px;color:#85928a;font-size:11px;line-height:1.7;text-align:center}.notice{font-size:9px;line-height:1.6;color:#78867e;background:#f6f9f7;padding:10px;border-radius:8px;margin-top:11px}.status{font-size:10px;color:var(--muted);line-height:1.55;margin:9px 0}.status.ok{color:#28734f}.status.err{color:#b54841}.status.warn{color:#9b6a24}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.metric{border:1px solid var(--line);background:#fbfcfb;border-radius:10px;padding:10px}.metric strong{font-size:19px;display:block;line-height:1.2}.metric span{font-size:9px;color:var(--muted)}.form-grid{display:grid;grid-template-columns:1fr;gap:8px}.form-label{display:block;font-size:10px;font-weight:800;color:#5d6d64;margin:2px 0 5px}.route-choice{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.route-card{border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:10px;background:#fff}.route-card strong{font-size:12px}.route-card p{font-size:10px;color:var(--muted);line-height:1.6;margin:5px 0}.route-meta{display:flex;gap:12px;margin-top:8px;color:#52645a;font-size:10px;font-weight:800}.table-wrap{border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:340px}table{width:100%;border-collapse:collapse;font-size:10px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{position:sticky;top:0;background:#f6f9f7;color:#62736a;font-weight:800}tr:last-child td{border-bottom:0}.pill{display:inline-block;background:#edf4ef;color:#507260;border-radius:20px;padding:3px 7px;font-size:8px}.pill.warn{background:#fff4e4;color:#9b6927}.pill.bad{background:#fceceb;color:#a34840}
+.map-wrap{position:relative;min-width:0;min-height:560px;height:min(74vh,680px);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#e7eee9;box-shadow:var(--shadow)}#map{width:100%;height:100%;min-height:560px}.map-head{position:absolute;z-index:700;top:13px;left:13px;display:flex;align-items:flex-start;gap:8px;pointer-events:none}.map-title{background:#fff;border:1px solid #e5ebe6;border-radius:10px;padding:9px 11px;box-shadow:0 3px 12px #173d3415;font-size:11px;font-weight:850;pointer-events:auto}.map-title small{display:block;color:#849188;font-size:9px;font-weight:500;margin-top:3px}.scope{display:flex;gap:4px;background:#fff;border:1px solid #e5ebe6;border-radius:9px;padding:4px;box-shadow:0 3px 12px #173d3415;pointer-events:auto}.scope button{border:0;border-radius:6px;background:white;color:#66766d;padding:6px 8px;font-size:9px;font-weight:800}.scope button.active{background:var(--green-soft);color:var(--forest)}.map-tools{position:absolute;z-index:700;right:13px;top:13px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}.map-tool{border:1px solid #e5ebe6;border-radius:9px;background:#fff;box-shadow:0 3px 12px #173d3415;padding:7px 9px;color:#52645a;font-size:9px;font-weight:750}.layer-panel{background:#fff;border:1px solid #e5ebe6;border-radius:9px;padding:9px 11px;box-shadow:0 3px 12px #173d3415;display:grid;gap:7px}.layer-panel label{font-size:9px;color:#56675e;display:flex;align-items:center;gap:6px}.layer-panel input{accent-color:var(--green)}.map-bottom{position:absolute;z-index:700;left:13px;bottom:13px;max-width:min(420px,calc(100% - 26px));background:#fff;border:1px solid #e5ebe6;border-radius:9px;padding:8px 10px;box-shadow:0 3px 12px #173d3415;font-size:9px;color:#66766d;line-height:1.5}.leaflet-popup-content{font-size:11px;line-height:1.55}.leaflet-container{font-family:inherit}.footer{max-width:1400px;margin:0 auto;padding:0 20px 20px;color:#85928a;font-size:9px;line-height:1.7}.hidden{display:none!important}
+@media(max-width:920px){.shell{grid-template-columns:350px minmax(0,1fr);padding:12px;gap:10px}.side{padding:14px}.topbar{padding:0 16px}.nav{padding:9px 14px}.map-wrap,#map{min-height:520px;height:68vh}}
+@media(max-width:700px){.topbar{height:58px;padding:0 12px}.brand-name{font-size:16px}.top-note{display:none}.nav{padding:8px 9px;overflow:auto}.tab{padding:8px 12px;flex:0 0 auto}.shell{display:flex;flex-direction:column;padding:9px;gap:9px}.map-wrap{order:0;height:40vh;min-height:300px;border-radius:13px}.map-wrap #map{height:100%;min-height:300px}.side{order:1;max-height:none;overflow:visible;border-radius:13px;padding:14px}.heading{font-size:20px}.map-head{top:9px;left:9px}.map-tools{top:9px;right:9px}.map-bottom{left:9px;bottom:9px}.scope{display:none}.footer{padding:0 12px 16px}}
+
+/* UI refinement v2 */
+:root{--forest:#183b35;--green:#26745b;--green-soft:#eaf4ee;--ink:#1c2d28;--muted:#738078;--line:#e5ebe7;--bg:#f5f7f5;--shadow:0 10px 30px rgba(24,52,41,.08)}
+body{letter-spacing:-.12px}.topbar{height:62px;background:linear-gradient(105deg,#153b34,#245848);padding-left:max(28px,calc((100vw - 1460px)/2));padding-right:max(28px,calc((100vw - 1460px)/2))}.brand-mark{border-radius:11px;background:#ffffff18}.brand-name{font-size:19px}.brand-sub{font-size:9px;letter-spacing:2px}
+.nav{padding:9px max(28px,calc((100vw - 1460px)/2));gap:5px}.tab{padding:9px 16px;border-radius:999px;font-size:12px}.tab.active{background:#e8f2ec;border-color:#d6e7dc}
+.shell{max-width:1460px;grid-template-columns:minmax(340px,410px) minmax(0,1fr);gap:16px;padding:18px 22px 20px}.side{border:1px solid #e7ece8;border-radius:18px;padding:20px;max-height:calc(100vh - 112px);box-shadow:0 5px 22px #173d3409}.heading{font-size:25px;line-height:1.3;letter-spacing:-1px}.intro{font-size:12px;line-height:1.75;color:#77847d}.eyebrow{font-size:10px;letter-spacing:2px}.field{height:44px;border-radius:11px;font-size:12px}.btn{border-radius:9px;padding:9px 12px;font-size:11px}.btn.small{padding:7px 9px;font-size:10px}.chip{padding:7px 12px;font-size:10px}.chip.active{box-shadow:0 2px 6px #173d3420}.section-head{font-size:13px;margin-top:17px}.place-card{padding:12px;border-radius:13px}.place-card:hover{transform:translateY(-1px);transition:transform .15s,border-color .15s,box-shadow .15s}.place-icon{width:34px;height:34px;flex-basis:34px;border-radius:11px}.place-name{font-size:13px}.place-desc{font-size:11px;line-height:1.6}.place-address{font-size:10px}.place-actions{margin-left:42px}.tag{font-size:9px}.notice{font-size:10px;line-height:1.65;border:1px solid #edf1ee}.map-wrap{height:min(72vh,650px);min-height:500px;border-radius:18px;box-shadow:0 10px 30px #173d3410}#map{min-height:500px}.map-title{border-radius:12px;padding:10px 13px;font-size:12px}.map-title small{font-size:10px}.map-tool,.scope{border-radius:10px}.map-tool{font-size:10px;padding:8px 11px}.layer-panel{border-radius:11px;padding:10px 12px}.layer-panel label{font-size:10px}.map-bottom{font-size:10px;border-radius:10px}.metric{border-radius:12px;padding:12px}.metric strong{font-size:21px}.route-card{border-radius:12px;padding:13px}.footer{max-width:1460px;padding:0 24px 22px}
+@media(max-width:920px){.shell{grid-template-columns:350px minmax(0,1fr);padding:12px;gap:11px}.side{padding:15px}.map-wrap,#map{min-height:480px}}
+@media(max-width:700px){.topbar{height:58px;padding:0 13px}.nav{padding:8px 10px}.shell{padding:9px;gap:10px}.map-wrap{height:38vh;min-height:290px;border-radius:14px}.map-wrap #map{min-height:290px}.side{padding:15px;border-radius:14px}.heading{font-size:22px}.place-card{padding:11px}.footer{padding:0 12px 16px}}
+
+/* Map-first layout: persistent left search panel + full-height interactive map */
+html,body{height:100%;overflow:hidden;background:#eef1ef}
+.topbar,.nav{display:none!important}
+.shell{width:100%;max-width:none;height:100vh;margin:0;padding:0;display:grid;grid-template-columns:390px minmax(0,1fr);gap:0;align-items:stretch}
+.side{height:100vh;max-height:100vh;overflow-y:auto;overflow-x:hidden;border:0;border-right:1px solid #dfe5e1;border-radius:0;padding:0 17px 22px;box-shadow:3px 0 16px #142f2410;z-index:750}
+.side-brand{height:66px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #edf0ed;margin:0 -17px 0;padding:0 17px;position:sticky;top:0;background:#fff;z-index:4}
+.side-brand .brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#eaf3ed;font-size:18px}
+.side-brand-copy{display:flex;flex-direction:column;gap:2px}.side-brand-copy strong{font-size:16px;letter-spacing:-.5px;color:#183b35}.side-brand-copy span{font-size:8px;letter-spacing:1.8px;color:#8b9991;font-weight:800}
+.city-tag{margin-left:auto;border:1px solid #e3ebe5;background:#f7faf8;color:#567365;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800}
+.side-nav{position:sticky;top:66px;z-index:3;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:12px 0 11px;border-bottom:1px solid #edf0ed;margin-bottom:15px}
+.side-nav .tab{border:0;background:transparent;border-radius:10px;padding:8px 3px;color:#68776f;font-size:10px;font-weight:750;display:flex;flex-direction:column;align-items:center;gap:4px}
+.side-nav .tab span{font-size:18px;line-height:1}.side-nav .tab.active{background:#eaf3ed;color:#1e684d}
+.global-search{padding:13px 0 0}.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 13px}.view{padding:0 0 10px}.eyebrow{margin-top:5px}.heading{font-size:20px;margin-bottom:4px}.intro{font-size:11px;margin-bottom:12px}
+.search-row .field{height:44px;border-radius:12px;font-size:12px}.search-row .btn{border-radius:11px;padding:0 14px}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 13px}
+.quick-action{border:1px solid #e7ece8;background:#fff;border-radius:11px;min-height:62px;padding:8px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#53645b;font-size:9px;font-weight:750}
+.quick-action span{font-size:19px}.quick-action:hover,.quick-action.active{border-color:#9fc3ad;background:#f0f7f2;color:#1f684d}
+.filters{gap:5px;margin:10px 0}.chip{padding:6px 9px;font-size:9px}
+.place-card{border-radius:12px;padding:11px}.place-name{font-size:12px}.place-desc{font-size:10px}.place-actions{margin-left:0}
+.map-wrap{height:100vh;min-height:100vh;border:0;border-radius:0;box-shadow:none;background:#e6ece8}
+#map{height:100vh;min-height:100vh}
+.map-head{top:14px;left:14px}.map-title{font-size:12px;border-radius:12px;padding:10px 13px}.map-tools{top:14px;right:14px}.map-tool{border-radius:11px;padding:9px 12px;font-size:10px}
+.map-bottom{left:14px;bottom:14px;border-radius:10px;max-width:420px}
+.leaflet-control-zoom{border:0!important;box-shadow:0 2px 10px #20352c20!important}.leaflet-control-zoom a{border:0!important;color:#36594a!important}
+.footer{display:none}
+@media(max-width:760px){html,body{overflow:hidden}.shell{display:block;position:relative;height:100vh}.map-wrap{position:absolute;inset:0;height:100vh;min-height:100vh}.map-wrap #map{height:100vh;min-height:100vh}.side{position:absolute;top:10px;left:10px;width:min(390px,calc(100vw - 20px));height:auto;max-height:63vh;border:1px solid #e1e8e3;border-radius:15px;padding:0 13px 14px;box-shadow:0 5px 24px #172c2224}.side-brand{margin:0 -13px;padding:0 13px;border-radius:15px 15px 0 0}.side-nav{top:66px;margin-bottom:10px}.map-head{top:auto;bottom:calc(43vh);left:12px}.map-tools{top:auto;bottom:14px;right:12px}.map-bottom{display:none}.view{padding-bottom:0}.view:not(.active){display:none}}
+
+.place-actions .btn{min-width:88px}.leaflet-popup-content button{border:0;background:#26745b;color:#fff;border-radius:6px;padding:6px 9px;font-size:11px;font-weight:700}.leaflet-popup-content button:hover{background:#183b35}
+</style>
+</head>
+<body>
+<main class="shell">
+  <section class="side">
+    <div class="side-brand">
+      <div class="brand-mark">🧭</div>
+      <div class="side-brand-copy"><strong>진주 한바퀴</strong><span>JINJU MAP</span></div>
+      <span class="city-tag">진주시</span>
+    </div>
+    <nav class="side-nav" aria-label="지도 메뉴">
+      <button class="tab active" data-view="discover"><span>⌕</span> 탐색</button>
+      <button class="tab" data-view="directions"><span>↗</span> 길찾기</button>
+    </nav>
+    <div class="global-search">
+      <div class="search-row"><input id="placeSearch" class="field" type="search" placeholder="진주 장소·주소 검색" autocomplete="off"><button class="btn primary" id="placeSearchBtn">검색</button></div>
+    </div>
+    <div class="quick-actions" aria-label="빠른 장소 검색">
+      <button class="quick-action" data-quick-filter="restaurant"><span>🍽️</span>음식점</button>
+      <button class="quick-action" data-quick-filter="cafe"><span>☕</span>카페</button>
+      <button class="quick-action" data-quick-filter="tourism"><span>🏛️</span>관광지</button>
+    </div>
+    <div class="view active" id="discover">
+      <p class="eyebrow">EXPLORE JINJU</p>
+      <h1 class="heading">어디로 가볼까요?</h1>
+      <p class="intro">장소를 검색하거나 주변의 관광지와 먹거리를 찾아보세요.</p>
+      <div class="filters" id="placeFilters">
+        <button class="chip active" data-filter="all">전체</button><button class="chip" data-filter="tourism">관광</button><button class="chip" data-filter="food">먹거리</button><button class="chip" data-filter="restaurant">식당</button><button class="chip" data-filter="cafe">카페</button><button class="chip" data-filter="nature">자연</button>
+      </div>
+      <div class="section-head"><span id="placeListTitle">진주에서 추천하는 장소</span><span class="count" id="placeCount">불러오는 중</span></div>
+      <div id="placeList" class="cards"><div class="empty">관광지 자료를 불러오고 있습니다.</div></div>
+      <div class="section-head"><span>주변 장소 더 찾기</span><button class="btn small" id="nearbyLoadBtn">지도 주변 검색</button></div>
+      <div id="nearbyStatus" class="status">지도 주변의 식당·카페·관광 POI는 오픈스트리트맵 자료로 추가 검색할 수 있습니다.</div>
+      <div class="notice">기존 관광지 자료는 저장소의 <b>data/tourist-spots.json</b>을 그대로 사용합니다. 이 자료는 과거 수집 자료이므로 운영시간·연락처는 방문 전에 다시 확인해 주세요.</div>
+    </div>
+
+    <div class="view" id="directions">
+      <p class="eyebrow">PLAN YOUR ROUTE</p>
+      <h1 class="heading">어디서 출발해서<br><em>어디로 갈까요?</em></h1>
+      <p class="intro">관광지나 장소에서 ‘여기로 가기’를 누르면 도착지가 정해집니다. 현재 위치를 출발지로 설정해 이동 방법을 확인하세요.</p>
+      <div class="form-grid">
+        <div><label class="form-label" for="originInput">출발지</label><div class="search-row"><input id="originInput" class="field" placeholder="현재 위치 또는 출발 장소" autocomplete="off"><button class="btn" id="myLocationBtn">현재 위치</button></div></div>
+        <div><label class="form-label" for="destinationInput">도착지</label><input id="destinationInput" class="field" placeholder="탐색에서 관광지를 선택하세요" autocomplete="off" readonly></div>
+      </div>
+      <div class="route-choice"><button class="btn" id="swapRouteBtn">출발·도착 바꾸기</button><button class="btn" id="clearRouteBtn">초기화</button></div>
+      <div class="search-row"><button class="btn primary" style="flex:1" id="driveRouteBtn">자동차로 가기</button><button class="btn dark" style="flex:1" id="transitRouteBtn">버스로 가기</button></div>
+      <div id="routeStatus" class="status">출발지와 도착지를 입력한 다음 경로를 찾아보세요.</div>
+      <div id="routeResult"></div>
+      <section class="route-card" id="routeBusPanel">
+        <strong>🚌 목적지 주변 버스 이용 안내</strong>
+        <p>목적지에서 가까운 정류장 3곳과 해당 정류장에 도착하는 버스만 보여줍니다. 진주에 처음 온 사람도 목적지 주변에서 어떤 노선을 볼 수 있는지 확인할 수 있습니다.</p>
+        <div id="routeBusResults" class="cards" style="margin-top:8px"><div class="empty">관광지를 선택하고 ‘버스로 가기’를 누르면 주변 정류장을 찾습니다.</div></div>
+      </section>
+      <div class="notice">자동차 경로는 공개 도로망 기반으로 앱 안에서 표시합니다. 교통정보는 경로 주변에 위치한 측정 지점만 참고 정보로 보여줍니다. 제공 데이터에 도로 구간 좌표가 없어 실제 정체 구간 선을 임의로 그리지는 않습니다.</div>
+    </div>
+
+  </section>
+
+  <section class="map-wrap" aria-label="진주 지도">
+    <div id="map"></div>
+    <div class="map-head"><div class="map-title">진주 지도<small id="mapHint">검색하거나 지도를 움직여 장소를 찾아보세요.</small></div></div>
+    <div class="map-tools">
+      <button class="map-tool" id="layerToggle">지도 표시 항목 ▾</button>
+      <div class="layer-panel hidden" id="layerPanel">
+        <label><input type="checkbox" id="showPlaces" checked> 관광·추천 장소</label>
+        <label><input type="checkbox" id="showFood" checked> 식당·카페</label>
+      </div>
+      <button class="map-tool" id="mapReset">지도 중심으로</button>
+    </div>
+    <div class="map-bottom" id="mapBottom">지도 데이터 © OpenStreetMap contributors · 관광지 자료와 교통정보는 제공기관의 갱신 시점에 따라 차이가 있을 수 있습니다.</div>
+  </section>
+</main>
+<footer class="footer">지도 © OpenStreetMap contributors · 지도 POI © OpenStreetMap contributors · 버스·교통 자료: 진주시 공공데이터 API · 장소 검색: Photon / Nominatim · 자동차 경로: OSRM</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+'use strict';
+(() => {
+  const API = 'https://jinju-api.5394sanghun.workers.dev';
+  const CENTER = [35.1803, 128.1076];
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const featured = [
+    {id:'f-jinjuseong',name:'진주성',address:'경상남도 진주시 남강로 626',kind:'tourism',category:'역사·문화',icon:'🏯',desc:'진주대첩의 역사와 촉석루, 국립진주박물관을 함께 둘러볼 수 있는 대표 명소.',source:'한국관광공사 열린관광'},
+    {id:'f-chokseokru',name:'촉석루',address:'경상남도 진주시 남강로 626',kind:'tourism',category:'역사·문화',icon:'🏛️',desc:'남강 절벽 위에서 강과 진주성 풍경을 볼 수 있는 진주의 상징적인 누각.',source:'진주관광'},
+    {id:'f-jinju-museum',name:'국립진주박물관',address:'경상남도 진주시 남강로 626-35',kind:'tourism',category:'박물관',icon:'🏺',desc:'진주성과 임진왜란 관련 역사 전시를 살펴볼 수 있는 박물관.',source:'기존 관광지 자료'},
+    {id:'f-jinyangho-view',name:'진양호전망대',address:'경남 진주시 남강로1번길 96-6',kind:'tourism',category:'전망·자연',icon:'🌅',desc:'진양호와 주변 산세를 바라볼 수 있는 전망 명소.',source:'진주관광'},
+    {id:'f-jinyangho-zoo',name:'진양호 공원 동물원',address:'경남 진주시 남강로1번길 130',kind:'tourism',category:'공원·체험',icon:'🦌',desc:'진양호 공원 일대에서 산책과 동물원 관람을 즐길 수 있는 장소.',source:'진주관광'},
+    {id:'f-wolasan',name:'월아산 숲속의 진주',address:'경상남도 진주시 진성면 달음산로 313',kind:'tourism',category:'자연·체험',icon:'🌲',desc:'우드랜드, 자연휴양림, 산림레포츠 등을 즐길 수 있는 산림복지시설.',source:'진주관광·한국관광공사'},
+    {id:'f-arboretum',name:'경상남도수목원',address:'경상남도 진주시 이반성면 수목원로 386',kind:'tourism',category:'자연·수목원',icon:'🌳',desc:'여러 테마 정원과 산림박물관을 둘러볼 수 있는 수목원.',source:'한국관광공사'},
+    {id:'f-somangjin',name:'소망진산 유등테마공원',address:'경상남도 진주시 망경동 161-1',kind:'tourism',category:'야경·공원',icon:'🏮',desc:'남강과 진주성 풍경, 유등 조형물을 감상할 수 있는 테마공원.',source:'한국관광공사·장소 정보'},
+    {id:'f-yudeung-hall',name:'진주남강유등전시관',address:'경상남도 진주시 망경로 207',kind:'tourism',category:'전시관',icon:'🏮',desc:'진주의 유등 문화와 작품을 연중 살펴볼 수 있는 전시 공간.',source:'진주 관광 안내'},
+    {id:'f-railroad-park',name:'철도문화공원',address:'경상남도 진주시 강남동 245-242',kind:'tourism',category:'공원·문화',icon:'🚂',desc:'옛 진주역 철도 시설을 활용한 공원과 문화 공간.',source:'한국관광공사·장소 정보'},
+    {id:'f-forest-jinju',name:'월아산 숲속의 진주',address:'경상남도 진주시 진성면 달음산로 313',kind:'tourism',category:'자연·체험',icon:'🌲',desc:'산림휴양과 목공·숲 체험 시설을 갖춘 산림복지 공간.',source:'한국관광공사'},
+    {id:'f-battle-park',name:'진주대첩 역사공원',address:'경상남도 진주시 논개로 7',kind:'tourism',category:'역사·공원',icon:'🏯',desc:'진주대첩의 역사와 지역의 기억을 살펴볼 수 있는 역사공원.',source:'진주 관광 안내'},
+    {id:'f-pterosaur',name:'진주익룡발자국전시관',address:'경상남도 진주시 영천강로68번길 22',kind:'tourism',category:'전시관·자연사',icon:'🦕',desc:'진주에서 발견된 익룡 발자국 화석을 전시하는 공간.',source:'장소 정보'},
+    {id:'f-namgang',name:'남강 산책 구간',address:'경상남도 진주시 남강로 626',kind:'tourism',category:'자연·산책',icon:'🌊',desc:'진주성과 남강 주변을 함께 둘러보기 좋은 산책 코스의 출발 지점.',source:'진주 관광 안내'}
+  ];
+  const foodSpots = [
+    {id:'r-jeil',name:'제일식당',address:'경상남도 진주시 중앙시장길 37-8',kind:'restaurant',category:'진주비빔밥·국밥',icon:'🍚',desc:'진주 육회비빔밥과 선지국밥으로 알려진 중앙시장 인근 식당.',phone:'055-741-5591',source:'관광·음식점 공개 안내'},
+    {id:'r-cheonhwang',name:'천황식당',address:'경상남도 진주시 촉석로207번길 3',kind:'restaurant',category:'진주비빔밥',icon:'🍚',desc:'진주비빔밥과 석쇠불고기 등 향토 음식을 맛볼 수 있는 식당.',phone:'055-741-2646',source:'한국관광공사'},
+    {id:'r-sanhong',name:'산홍 본점',address:'경상남도 진주시 금산면 금산로 62',kind:'restaurant',category:'진주냉면·육전',icon:'🍜',desc:'진주냉면과 육전 등을 찾는 사람에게 알려진 냉면 전문점.',phone:'055-755-5155',source:'업체 정보 검색'},
+    {id:'r-hayeonok',name:'하연옥 하대동점',address:'경상남도 진주시 대신로 383',kind:'restaurant',category:'진주냉면',icon:'🍜',desc:'진주냉면과 육전 메뉴로 알려진 식당.',phone:'055-758-9077',source:'업체 정보 검색'},
+    {id:'r-songgiwon',name:'송기원 진주냉면 본점',address:'경상남도 진주시 모덕로47번길 1-2',kind:'restaurant',category:'진주냉면·육전',icon:'🍜',desc:'메밀면 진주냉면과 육전 조합으로 알려진 식당.',phone:'055-758-2210',source:'업체 정보 검색'},
+    {id:'r-hwangpo',name:'황포냉면',address:'경상남도 진주시 호탄동 639-1',kind:'restaurant',category:'냉면',icon:'🍜',desc:'호탄동에 위치한 냉면 전문점.',phone:'055-762-7433',source:'업체 정보 검색'},
+    {id:'r-hadong',name:'하동복집',address:'경상남도 진주시 대안동 8-170',kind:'restaurant',category:'복요리',icon:'🍲',desc:'중앙시장 일대에서 복국 등 복요리를 취급하는 식당.',phone:'055-741-1410',source:'업체 정보 검색'},
+    {id:'r-jungangnoodle',name:'중앙국수',address:'경상남도 진주시 대안동 8-507',kind:'restaurant',category:'국수',icon:'🍜',desc:'중앙시장 주변에서 국수 메뉴를 찾을 때 살펴볼 수 있는 식당.',phone:'055-743-5600',source:'업체 정보 검색'}
+  ];
+  const cafeSpots = [
+    {id:'c-coffee-flower',name:'커피플라워 진양호점',address:'경상남도 진주시 남강로 36',kind:'cafe',category:'정원형 로스터리 카페',icon:'☕',desc:'진양호 인근 정원과 야외 공간을 함께 즐길 수 있는 카페.',source:'진주시 공식 관광 소개·장소 정보'},
+    {id:'c-sodamwon',name:'소담원',address:'경상남도 진주시 내동면 신율길 210-62',kind:'cafe',category:'정원·뷰 카페',icon:'☕',desc:'언덕 위 정원과 전망을 즐기는 카페형 공간.',source:'진주시 공식 관광 소개·장소 정보'},
+    {id:'c-jjack',name:'짹짹커피 진주점',address:'경상남도 진주시 문산읍 동부로 556-5',kind:'cafe',category:'역사 공간 카페',icon:'☕',desc:'옛 남문산역 건물을 활용한 레트로 분위기의 카페.',source:'장소 정보'},
+    {id:'c-aam',name:'카페 AAM',address:'경상남도 진주시 말티고개로 31',kind:'cafe',category:'카페·브런치',icon:'☕',desc:'정원과 테라스 공간을 갖춘 카페.',source:'장소 정보'},
+    {id:'c-eight',name:'에잇투원',address:'경상남도 진주시 범골로37번길 33-16',kind:'cafe',category:'뷰 카페',icon:'☕',desc:'진주 혁신도시 일대의 전망형 카페.',source:'장소 정보'}
+  ];
+  const JINJU_BOUNDS = L.latLngBounds([35.035,127.955],[35.315,128.315]);
+  const map = L.map('map', {zoomControl:true, preferCanvas:true, minZoom:10, maxZoom:19, maxBounds:JINJU_BOUNDS.pad(0.08), maxBoundsViscosity:0.72}).fitBounds(JINJU_BOUNDS, {padding:[18,18]});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+  const layers = {places:L.layerGroup().addTo(map), food:L.layerGroup().addTo(map), traffic:L.layerGroup().addTo(map), bus:L.layerGroup().addTo(map), route:L.layerGroup().addTo(map), endpoints:L.layerGroup().addTo(map)};
+  const state = {allPlaces:[], dataPlaces:[], osmPlaces:[], filter:'all', search:'', currentView:'discover', origin:null, destination:null, pickMode:null, routes:[], trafficLoaded:false, osmLoaded:false, markers:new Map(), geoCache:{}, trafficTimestamp:'', busTimestamp:''};
+  try { state.geoCache = JSON.parse(localStorage.getItem('jinjuGeoCacheV2') || '{}'); } catch { state.geoCache = {}; }
+
+  function setStatus(id, message, type='') { const el=$(id); if(!el)return; el.textContent=message; el.className='status'+(type?' '+type:''); }
+  function itemsOf(data) {
+    const candidates=[data?.response?.body?.items?.item,data?.body?.items?.item,data?.items?.item,data?.items,data?.routeAll,data?.bstaAll,data?.bstaArrival,data?.result?.items?.item,data?.data,data?.list];
+    for(const v of candidates){if(Array.isArray(v))return v;if(v&&typeof v==='object')return [v];}
+    return [];
+  }
+  function deepObjects(value,out=[]) { if(Array.isArray(value))value.forEach(v=>deepObjects(v,out)); else if(value&&typeof value==='object'){out.push(value);Object.values(value).forEach(v=>{if(v&&typeof v==='object')deepObjects(v,out);});} return out; }
+  async function fetchJson(url, timeout=13000, options={}) {
+    const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),timeout);
+    try { const response=await fetch(url,{...options,signal:controller.signal}); if(!response.ok)throw new Error('HTTP '+response.status); return await response.json(); }
+    finally { clearTimeout(timer); }
+  }
+  async function api(path, params={}) {
+    const url=new URL(API+path); Object.entries(params).forEach(([k,v])=>{if(v!==undefined&&v!==null&&v!=='')url.searchParams.set(k,String(v));});
+    const data=await fetchJson(url.toString(),15000);
+    const code=data?.response?.header?.resultCode??data?.resultCode;
+    if(code && !['00','200','0'].includes(String(code))) throw new Error(data?.response?.header?.resultMsg||data?.resultMsg||'API 오류 '+code);
+    return data;
+  }
+  function todayCompact(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=x.value);return `${o.year}${o.month}${o.day}`;}
+  function nowText(){return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());}
+  function normKind(place){const s=[place.kind,place.category,place.name,place.desc,place.amenity,place.tourism,place.building].filter(Boolean).join(' ').toLowerCase();const lodging=/숙박|호텔|모텔|펜션|게스트하우스|리조트|민박|호스텔|hotel|motel|guest.?house|hostel|resort|lodging|chalet|camp.?site/.test(s)||['hotel','motel','guest_house','hostel','apartment','chalet','camp_site','caravan_site'].includes(place.tourism)||place.building==='hotel';if(place.kind==='lodging'||lodging)return 'lodging';if(['cafe','카페'].includes(String(place.kind||'').toLowerCase())||place.amenity==='cafe'||/카페|커피|coffee shop|coffeehouse/.test(s))return 'cafe';if(['restaurant','식당','음식점'].includes(String(place.kind||'').toLowerCase()))return 'restaurant';if(place.kind&&['tourism','nature'].includes(place.kind))return place.kind;if(/음식|식당|국밥|냉면|비빔밥|국수|복집|빵집|restaurant|fast_food|food_court/.test(s))return 'restaurant';if(/자연|산|숲|연못|수목|공원/.test(s))return 'nature';return 'tourism';}
+  function iconFor(place){return place.icon || (normKind(place)==='restaurant'?'🍴':normKind(place)==='cafe'?'☕':normKind(place)==='nature'?'🌿':'📍');}
+  function filterPlaces(){const q=state.search.trim().toLowerCase();return state.allPlaces.filter(p=>{const k=normKind(p);let ok=state.filter==='all'||(state.filter==='tourism'&&(k==='tourism'||k==='nature'))||(state.filter==='food'&&(k==='restaurant'||k==='cafe'))||(state.filter===k)||(state.filter==='nature'&&k==='nature');const text=`${p.name||''} ${p.address||''} ${p.category||''} ${p.desc||''}`.toLowerCase();return k!=='lodging'&&ok&&(!q||text.includes(q));});}
+  function renderPlaces(){const rows=filterPlaces();$('placeCount').textContent=`${rows.length.toLocaleString('ko-KR')}곳`;$('placeListTitle').textContent=state.filter==='restaurant'?'추천 식당':state.filter==='cafe'?'진주 카페':state.filter==='food'?'먹거리·식당':state.filter==='tourism'?'진주 관광 명소':'진주 추천 장소';$('placeList').innerHTML=rows.slice(0,100).map(p=>`<article class="place-card"><div class="place-top"><div class="place-icon">${esc(iconFor(p))}</div><div class="place-main"><div class="place-name">${esc(p.name)}</div><p class="place-desc">${esc(p.desc||p.category||'진주 지역 장소')}</p><div class="place-address">${esc(p.address||'주소 정보 없음')}</div><span class="tag">${esc(p.category|| (normKind(p)==='restaurant'?'식당':normKind(p)==='cafe'?'카페':'관광지'))}</span></div></div><div class="place-actions"><button class="btn small" data-action="show" data-id="${esc(p.id)}">지도에서 보기</button><button class="btn primary small" data-action="go" data-id="${esc(p.id)}">여기로 가기</button></div></article>`).join('')||'<div class="empty">검색 결과가 없습니다. 이름이나 주소를 바꿔 검색해 보세요.</div>';}
+  function setTab(name){state.currentView=name;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('mapHint').textContent=name==='discover'?'진주 관광지와 먹거리를 찾아보세요.':'선택한 장소까지의 경로와 주변 교통을 확인하세요.';setTimeout(()=>map.invalidateSize(),120);}
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.view)));
+  $('placeFilters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;state.filter=b.dataset.filter;document.querySelectorAll('#placeFilters .chip').forEach(x=>x.classList.toggle('active',x===b));renderPlaces();});
+  document.querySelectorAll('[data-quick-filter]').forEach(b=>b.addEventListener('click',()=>{setTab('discover');const f=b.dataset.quickFilter;state.filter=f;document.querySelectorAll('#placeFilters .chip').forEach(x=>x.classList.toggle('active',x.dataset.filter===f));document.querySelectorAll('[data-quick-filter]').forEach(x=>x.classList.toggle('active',x===b));renderPlaces();}));
+  document.querySelectorAll('[data-quick-view]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.quickView)));
+  $('placeSearch').addEventListener('input',e=>{state.search=e.target.value;renderPlaces();});
+  $('placeSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchOutsideOrShow();});
+  $('placeSearchBtn').addEventListener('click',searchOutsideOrShow);
+
+  function addMarker(place,lat,lon){const kind=normKind(place);if(kind==='lodging')return null;const layer=(kind==='restaurant'||kind==='cafe')?layers.food:layers.places;const marker=L.marker([lat,lon]).addTo(layer);const safeId=String(place.id).replace(/[^a-zA-Z0-9_-]/g,'');const popup=`<div class="popup"><b>${esc(place.name)}</b><br>${esc(place.desc||place.category||'')}<br><span style="color:#78867e">${esc(place.address||'')}</span><br><button onclick="window.__jinjuGoTo('${safeId}')">여기로 가기</button></div>`;marker.bindPopup(popup);state.markers.set(place.id,{marker,layer,lat,lon});return marker;}
+  window.__jinjuGoTo=async(id)=>{const p=state.allPlaces.find(x=>x.id===id);if(p)await startRouteToPlace(p);};
+  function getPlace(id){return state.allPlaces.find(p=>p.id===id);}
+  async function geocode(placeOrQuery){
+    if(typeof placeOrQuery==='object'&&placeOrQuery.lat&&placeOrQuery.lon)return {lat:Number(placeOrQuery.lat),lon:Number(placeOrQuery.lon),label:placeOrQuery.name||''};
+    const query=typeof placeOrQuery==='string'?placeOrQuery:[placeOrQuery.name,placeOrQuery.address,'진주시 경상남도'].filter(Boolean).join(' ');
+    const key=String(query).trim().toLowerCase();if(!key)throw new Error('검색어를 입력해 주세요.');
+    if(state.geoCache[key])return state.geoCache[key];
+    const attempts=[
+      async()=>{const u='https://photon.komoot.io/api/?limit=5&lang=ko&lat=35.1803&lon=128.1076&q='+encodeURIComponent(query+' 진주시');const d=await fetchJson(u,9500);const features=(d?.features||[]).filter(x=>{const c=x.geometry?.coordinates||[];return Number(c[1])>35.02&&Number(c[1])<35.33&&Number(c[0])>127.93&&Number(c[0])<128.34;});const f=features[0];if(!f)throw new Error('진주시 안에서 검색 결과 없음');const c=f.geometry.coordinates;return {lat:Number(c[1]),lon:Number(c[0]),label:f.properties?.name||query};},
+      async()=>{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=kr&viewbox=127.93,35.33,128.34,35.02&bounded=1&q='+encodeURIComponent(query+' 진주시');const d=await fetchJson(u,10000,{headers:{'Accept-Language':'ko'}});if(!Array.isArray(d)||!d.length)throw new Error('진주시 안에서 검색 결과 없음');const hit=d.find(x=>Number(x.lat)>35.02&&Number(x.lat)<35.33&&Number(x.lon)>127.93&&Number(x.lon)<128.34);if(!hit)throw new Error('진주시 안에서 검색 결과 없음');return {lat:Number(hit.lat),lon:Number(hit.lon),label:hit.display_name||query};}
+    ];
+    let lastError;for(const attempt of attempts){try{const result=await attempt();if(!Number.isFinite(result.lat)||!Number.isFinite(result.lon)||Math.abs(result.lat)>90||Math.abs(result.lon)>180)throw new Error('좌표 형식 오류');state.geoCache[key]=result;try{localStorage.setItem('jinjuGeoCacheV2',JSON.stringify(state.geoCache));}catch{}return result;}catch(e){lastError=e;}}
+    throw new Error('주소 검색 서비스에서 위치를 찾지 못했습니다. 지도에서 직접 선택해 주세요.');
+  }
+  async function locatePlace(place,openPopup=true){
+    if(!place)return null;const cached=state.markers.get(place.id);if(cached){map.setView([cached.lat,cached.lon],15);if(openPopup)cached.marker.openPopup();return cached;}
+    const lat=Number(place.latitude),lon=Number(place.longitude);let pt;
+    if(Number.isFinite(lat)&&Number.isFinite(lon)&&lat>0&&lon>0)pt={lat,lon,label:place.name};else pt=await geocode(place);
+    const marker=addMarker(place,pt.lat,pt.lon);map.setView([pt.lat,pt.lon],15);if(openPopup)marker.openPopup();return {marker,lat:pt.lat,lon:pt.lon};
+  }
+  async function searchOutsideOrShow(){const q=$('placeSearch').value.trim();if(!q)return;const matches=state.allPlaces.filter(p=>{const t=`${p.name||''} ${p.address||''} ${p.category||''} ${p.desc||''}`.toLowerCase();return normKind(p)!=='lodging'&&t.includes(q.toLowerCase());}).sort((a,b)=>a.name.length-b.name.length);if(matches.length){try{await locatePlace(matches[0]);setStatus('nearbyStatus',`'${matches[0].name}' 위치를 지도에 표시했습니다.`,'ok');}catch(e){setStatus('nearbyStatus',e.message,'warn');}return;}setStatus('nearbyStatus','장소 검색 중입니다…');try{const pt=await geocode(q);const place={id:'search-'+Date.now(),name:q,address:pt.label,kind:'tourism',category:'지도 검색',desc:'주소 검색 결과'};state.allPlaces.unshift(place);addMarker(place,pt.lat,pt.lon);map.setView([pt.lat,pt.lon],15);renderPlaces();setStatus('nearbyStatus',`검색 위치를 표시했습니다: ${pt.label}`,'ok');}catch(e){setStatus('nearbyStatus',e.message,'err');}}
+  $('placeList').addEventListener('click',async e=>{const b=e.target.closest('button[data-action]');if(!b)return;const p=getPlace(b.dataset.id);if(!p)return;try{if(b.dataset.action==='go'){await startRouteToPlace(p);return;}await locatePlace(p);$('mapHint').textContent=p.name+' 위치';}catch(err){setStatus('nearbyStatus',err.message,'err');}});
+
+  async function loadTouristData(){
+    const base=featured.concat(foodSpots,cafeSpots);state.allPlaces=base;
+    try{const response=await fetch('./data/tourist-spots.json',{cache:'no-store'});if(!response.ok)throw new Error('기존 관광지 파일을 찾을 수 없음');const data=await response.json();if(!Array.isArray(data))throw new Error('관광지 자료 형식 오류');state.dataPlaces=data.map((p,i)=>({id:'data-'+String(p.source_id??i),source_id:p.source_id,name:p.name||'이름 없는 장소',address:p.address||'',latitude:p.latitude,longitude:p.longitude,kind:normKind(p),category:p.category||'관광지',icon:'📍',desc:p.hours?`이용 정보: ${p.hours}`:'기존 진주 관광지 자료',phone:p.phone||'',source:'기존 관광지 데이터'}));
+      const known=new Set(base.map(x=>(x.name||'').replace(/\s/g,'')));const extras=state.dataPlaces.filter(p=>!known.has((p.name||'').replace(/\s/g,'')));state.allPlaces=base.concat(extras);$('placeCount').textContent=`${state.allPlaces.length.toLocaleString('ko-KR')}곳`;setStatus('nearbyStatus',`기존 관광지 자료 ${state.dataPlaces.length}곳과 추천 장소 ${base.length}곳을 불러왔습니다.`,'ok');
+    }catch(e){$('placeCount').textContent=`${base.length}곳`;setStatus('nearbyStatus','기존 관광지 파일을 불러오지 못해 대표 장소 목록만 표시합니다. GitHub 저장소의 data 폴더가 유지되어 있는지 확인해 주세요.','warn');}
+    renderPlaces();
+    for(const p of state.allPlaces){const lat=Number(p.latitude??p.lat),lon=Number(p.longitude??p.lon);if(Number.isFinite(lat)&&Number.isFinite(lon)&&lat>35.02&&lat<35.33&&lon>127.93&&lon<128.34&&!state.markers.has(p.id))addMarker(p,lat,lon);}
+  }
+
+  async function loadOverpass(){
+    if(state.osmLoaded)return;setStatus('nearbyStatus','지도 주변의 식당·카페·관광 장소를 검색하고 있습니다…');
+    const box='35.05,127.97,35.30,128.29';
+    const query=`[out:json][timeout:20];(node["amenity"~"restaurant|cafe|fast_food|food_court|bakery"](${box});way["amenity"~"restaurant|cafe|fast_food|food_court|bakery"](${box});node["tourism"~"attraction|museum|viewpoint"](${box});way["tourism"~"attraction|museum|viewpoint"](${box});node["historic"~"castle|memorial|monument"](${box});way["historic"~"castle|memorial|monument"](${box}););out center tags;`;
+    const endpoints=['https://overpass-api.de/api/interpreter?data=','https://overpass.kumi.systems/api/interpreter?data='];let data=null,last;
+    for(const base of endpoints){try{data=await fetchJson(base+encodeURIComponent(query),12000);if(data?.elements)break;}catch(e){last=e;}}
+    if(!data?.elements){setStatus('nearbyStatus','주변 POI 자료를 연결하지 못했습니다. 저장된 추천 장소의 위치를 지도에 표시합니다.','warn');await plotCuratedMarkers();return;}
+    const found=[];
+    for(const el of data.elements){const t=el.tags||{};const name=t.name||t['name:ko'];if(!name)continue;const lat=Number(el.lat??el.center?.lat),lon=Number(el.lon??el.center?.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;const amenity=t.amenity||'',tourism=t.tourism||'',historic=t.historic||'';const lodgingTags=['hotel','motel','guest_house','hostel','apartment','chalet','alpine_hut','camp_site','caravan_site'];const lodgingText=[name,t.tourism,t.amenity,t.building,t.shop].filter(Boolean).join(' ').toLowerCase();if(lodgingTags.includes(tourism)||['hotel','motel','guest_house','hostel','apartment','chalet','camp_site','caravan_site'].includes(amenity)||t.building==='hotel'||/호텔|모텔|펜션|숙박|게스트하우스|hotel|motel|guest.?house|hostel/.test(lodgingText))continue;let kind='tourism',category='관광지',icon='📍',desc='OpenStreetMap 장소 정보';if(['restaurant','fast_food','food_court','bakery'].includes(amenity)){kind='restaurant';category=amenity==='bakery'?'빵집':'식당';icon='🍴';desc=t.cuisine?`음식 종류: ${t.cuisine}`:'주변 음식점';}else if(amenity==='cafe'){kind='cafe';category='카페';icon='☕';desc='주변 카페';}else if(tourism){category=tourism==='museum'?'박물관':tourism==='viewpoint'?'전망 명소':'관광 명소';icon=tourism==='museum'?'🏛️':'📍';desc='주변 관광 장소';}else if(historic){category='역사 명소';icon='🏯';desc='역사·문화 장소';}
+      const id='osm-'+el.type+'-'+el.id;found.push({id,name,address:t['addr:full']||[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),lat,lon,kind,category,icon,desc,source:'OpenStreetMap'});
+    }
+    state.osmLoaded=true;state.osmPlaces=found;const existing=new Set(state.allPlaces.map(p=>(p.name||'').trim().toLowerCase()));const unique=found.filter(p=>!existing.has(p.name.trim().toLowerCase()));state.allPlaces=state.allPlaces.concat(unique);renderPlaces();
+    let plotted=0;for(const p of found){if(!state.markers.has(p.id)){addMarker(p,p.lat,p.lon);plotted++;}}
+    setStatus('nearbyStatus',`진주 지역 장소 ${found.length}곳을 확인했습니다. 지도에 ${plotted}곳을 새로 표시했습니다. 숙박업소는 카페·관광지에서 제외했습니다.`,'ok');
+    await plotCuratedMarkers();
+  }
+  async function plotCuratedMarkers(){
+    const candidates=featured.concat(cafeSpots,foodSpots).filter(p=>!state.markers.has(p.id));
+    let added=0;
+    for(let i=0;i<candidates.length;i+=3){
+      const group=candidates.slice(i,i+3);
+      const results=await Promise.allSettled(group.map(async p=>{const pt=await geocode(p);if(pt.lat>35.02&&pt.lat<35.33&&pt.lon>127.93&&pt.lon<128.34&&!state.markers.has(p.id)){addMarker(p,pt.lat,pt.lon);added++;}}));
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    if(added)setStatus('nearbyStatus',`추천 관광지·맛집·카페 ${added}곳의 위치를 지도에 추가했습니다.`,'ok');
+  }
+  $('nearbyLoadBtn').addEventListener('click',loadOverpass);
+
+  function setEndpoint(which,point){const old=which==='origin'?state.originMarker:state.destinationMarker;if(old)layers.endpoints.removeLayer(old);state[which]=point;$(which==='origin'?'originInput':'destinationInput').value=point.name||`${point.lat.toFixed(5)}, ${point.lon.toFixed(5)}`;const marker=L.marker([point.lat,point.lon],{title:which==='origin'?'출발지':'도착지'}).addTo(layers.endpoints).bindPopup(`<b>${which==='origin'?'출발지':'도착지'}</b><br>${esc(point.name||'지도에서 선택한 위치')}`);if(which==='origin')state.originMarker=marker;else state.destinationMarker=marker;map.setView([point.lat,point.lon],14);}
+  async function resolveInput(which){const text=$(which==='origin'?'originInput':'destinationInput').value.trim();if(!text)throw new Error((which==='origin'?'출발지':'도착지')+'를 입력해 주세요.');const exact=state.allPlaces.find(p=>p.name.toLowerCase()===text.toLowerCase()||p.address.toLowerCase()===text.toLowerCase());let pt;if(exact){const known=state.markers.get(exact.id);if(known)pt={lat:known.lat,lon:known.lon};else{const m=await locatePlace(exact,false);pt={lat:m.lat,lon:m.lon};}}else{const geo=await geocode(text);pt={lat:geo.lat,lon:geo.lon};}setEndpoint(which,{name:exact?.name||text,lat:pt.lat,lon:pt.lon});return state[which];}
+  function clearRoute(){state.origin=null;state.destination=null;if(state.originMarker)layers.endpoints.removeLayer(state.originMarker);if(state.destinationMarker)layers.endpoints.removeLayer(state.destinationMarker);state.originMarker=null;state.destinationMarker=null;layers.route.clearLayers();$('originInput').value='';$('destinationInput').value='';$('routeResult').innerHTML='';setStatus('routeStatus','출발지와 도착지를 입력한 다음 경로를 찾아보세요.');}
+  function setCurrentLocation(autoRoute=false){if(!navigator.geolocation){setStatus('routeStatus','이 브라우저는 위치 정보를 지원하지 않습니다. 출발지 주소를 직접 입력해 주세요.','err');return;}setStatus('routeStatus','현재 위치를 확인하고 있습니다. 위치 권한을 허용해 주세요.');navigator.geolocation.getCurrentPosition(pos=>{setEndpoint('origin',{name:'현재 위치',lat:pos.coords.latitude,lon:pos.coords.longitude});setStatus('routeStatus','현재 위치를 출발지로 설정했습니다.','ok');if(autoRoute)$('driveRouteBtn').click();},()=>setStatus('routeStatus','현재 위치를 가져오지 못했습니다. 브라우저 위치 권한을 허용하거나 출발지 주소를 입력해 주세요.','err'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});}
+  $('myLocationBtn').addEventListener('click',()=>setCurrentLocation(false));
+  async function startRouteToPlace(place){const m=await locatePlace(place,false);setEndpoint('destination',{name:place.name,lat:m.lat,lon:m.lon});setTab('directions');setStatus('routeStatus',`${place.name}을(를) 목적지로 설정했습니다. 현재 위치를 확인합니다.`,'ok');setCurrentLocation(true);}
+  
+  $('originInput').addEventListener('input',()=>{if(state.origin){state.origin=null;if(state.originMarker)layers.endpoints.removeLayer(state.originMarker);state.originMarker=null;}});
+  $('swapRouteBtn').addEventListener('click',()=>{const a=state.origin,b=state.destination;if(a&&b){state.origin=null;state.destination=null;if(state.originMarker)layers.endpoints.removeLayer(state.originMarker);if(state.destinationMarker)layers.endpoints.removeLayer(state.destinationMarker);state.originMarker=null;state.destinationMarker=null;setEndpoint('origin',b);setEndpoint('destination',a);}else{const x=$('originInput').value;$('originInput').value=$('destinationInput').value;$('destinationInput').value=x;}});
+  $('clearRouteBtn').addEventListener('click',clearRoute);
+  async function getRouteTraffic(geometry){
+    try{
+      const date=todayCompact();
+      const d=await api('/api/traffic/location',{pageNo:1,numOfRows:100,dataType:'JSON',timePeriod:'5M',startDate:date,endDate:date});
+      const points=itemsOf(d).map(x=>({raw:x,lat:Number(x.lat),lon:Number(x.lon)})).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&x.lat>0&&x.lon>0&&x.lat<90&&x.lon<180);
+      const line=(geometry?.coordinates||[]).filter((_,i,a)=>i%Math.max(1,Math.floor(a.length/100))===0).map(c=>L.latLng(c[1],c[0]));
+      const near=points.map(p=>{let dist=Infinity;const at=L.latLng(p.lat,p.lon);for(const v of line){const x=at.distanceTo(v);if(x<dist)dist=x;}return {...p,dist};}).filter(p=>p.dist<1800).sort((a,b)=>a.dist-b.dist).slice(0,6);
+      layers.traffic.clearLayers();
+      near.forEach(p=>{const speed=Number(p.raw.avgSpd);const color=speed>0&&speed<20?'#bd5148':speed>0&&speed<40?'#c27b22':speed>0?'#31845a':'#7b8790';L.circleMarker([p.lat,p.lon],{radius:7,color,fillColor:color,fillOpacity:.85,weight:2}).addTo(layers.traffic).bindPopup(`<b>${esc(p.raw.fcltsNm||'교통 측정 지점')}</b><br>평균 속도: ${speed>0?speed+' km/h':'정보 없음'}<br>경로와의 직선거리 약 ${(p.dist/1000).toFixed(1)} km`);});
+      if(!near.length)return '<div class="notice">현재 제공되는 교통 측정 지점 중 이 경로 주변에서 확인되는 자료가 없습니다. 도로 구간별 실시간 정체 여부는 제공 데이터의 좌표 한계로 확인할 수 없습니다.</div>';
+      return `<div class="route-card"><strong>이 경로 주변 교통 참고 정보</strong><p>경로에서 가까운 측정 지점 ${near.length}곳입니다. 도로 전체의 실시간 교통상황을 뜻하지는 않습니다.</p>${near.map(p=>{const x=p.raw,s=Number(x.avgSpd);return `<p>• ${esc(x.fcltsNm||'측정 지점')} · ${s>0?s+' km/h':'속도 정보 없음'} · 경로에서 약 ${(p.dist/1000).toFixed(1)} km</p>`;}).join('')}</div>`;
+    }catch(e){return '<div class="notice">경로 주변 교통정보를 불러오지 못했습니다. 경로 자체는 지도에 표시했습니다.</div>';}
+  }
+  async function ensureBoth(){if(!state.origin)await resolveInput('origin');if(!state.destination)await resolveInput('destination');if(!state.origin||!state.destination)throw new Error('출발지와 도착지를 모두 지정해 주세요.');}
+  $('driveRouteBtn').addEventListener('click',async()=>{const btn=$('driveRouteBtn');btn.disabled=true;setStatus('routeStatus','자동차 경로를 계산하고 있습니다…');try{await ensureBoth();const a=state.origin,b=state.destination;const url=`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&steps=false`;const data=await fetchJson(url,18000);if(data.code!=='Ok'||!data.routes?.length)throw new Error('경로를 찾지 못했습니다.');const r=data.routes[0];layers.route.clearLayers();L.geoJSON(r.geometry,{style:{color:'#24765a',weight:5,opacity:.88}}).addTo(layers.route);const bounds=L.geoJSON(r.geometry).getBounds();map.fitBounds(bounds,{padding:[35,35]});const trafficInfo=await getRouteTraffic(r.geometry);$('routeResult').innerHTML=`<div class="route-card"><strong>자동차 경로</strong><p>${esc(a.name)} → ${esc(b.name)}</p><div class="route-meta"><span>약 ${(r.distance/1000).toFixed(1)} km</span><span>약 ${Math.max(1,Math.round(r.duration/60))}분</span></div><p>공개 도로망 기반의 참고 경로입니다. 실시간 교통·통행 제한은 반영되지 않을 수 있습니다.</p></div>${trafficInfo}`;setStatus('routeStatus','자동차 경로와 주변 교통 참고 정보를 표시했습니다.','ok');}catch(e){setStatus('routeStatus',e.message,'err');$('routeResult').innerHTML='<div class="notice">이 앱 안에서 경로를 계산하지 못했습니다. 출발지와 도착지의 위치를 확인한 뒤 다시 시도해 주세요. 외부 지도 서비스로 이동하지 않습니다.</div>';}finally{btn.disabled=false;}});
+  function distanceMeters(a,b){return L.latLng(a.lat,a.lon).distanceTo(L.latLng(b.lat,b.lon));}
+  async function showDestinationBuses(){
+    const target=state.destination, origin=state.origin;
+    if(!target){$('routeBusResults').innerHTML='<div class="empty">먼저 탐색에서 관광지를 선택해 목적지를 정해 주세요.</div>';return;}
+    if(!origin){$('routeBusResults').innerHTML='<div class="empty">출발지를 현재 위치로 설정한 뒤 다시 눌러 주세요.</div>';return;}
+    $('routeBusResults').innerHTML='<div class="empty">출발지와 목적지 주변 정류장을 비교해 버스 경로를 찾고 있습니다…</div>';
+    try{
+      const d=await api('/api/bus/getBstaList');
+      const rawStops=Array.isArray(d.bstaAll)?d.bstaAll:itemsOf(d);
+      const stops=rawStops.map(x=>({raw:x,name:String(x.bstaNm||''),id:String(x.bstaSrvcId||''),lat:Number(x.lttd),lon:Number(x.lgtd)})).filter(x=>x.name&&x.id&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&x.lat>35.02&&x.lat<35.33&&x.lon>127.93&&x.lon<128.34);
+      const near=(point)=>stops.map(x=>({...x,distance:distanceMeters(x,point)})).filter(x=>x.distance<900).sort((a,b)=>a.distance-b.distance).slice(0,3);
+      const fromStops=near(origin),toStops=near(target);
+      layers.bus.clearLayers();
+      if(!fromStops.length||!toStops.length){$('routeBusResults').innerHTML='<div class="notice">출발지 또는 목적지에서 도보 900m 안의 정류장을 찾지 못했습니다. 현재 위치 권한과 장소 좌표를 확인해 주세요.</div>';return;}
+      const allStops=[...fromStops,...toStops];
+      const arrivals=await Promise.all(allStops.map(async stop=>{try{const a=await api('/api/bus/getBstaArrival',{bstaSrvcId:stop.id});const rows=Array.isArray(a.bstaArrival)?a.bstaArrival:itemsOf(a);return {stop,rows};}catch{return {stop,rows:[]};}}));
+      const originArrivals=arrivals.filter(x=>fromStops.some(s=>s.id===x.stop.id));
+      const destinationArrivals=arrivals.filter(x=>toStops.some(s=>s.id===x.stop.id));
+      const routeKey=x=>`${String(x.routeNo||'')}|${String(x.suptNo??'0')}`;
+      const candidateMap=new Map();
+      for(const group of originArrivals){for(const bus of group.rows){if(bus.routeNo)candidateMap.set(routeKey(bus),{routeNo:String(bus.routeNo),suptNo:String(bus.suptNo??'0'),originStop:group.stop,arrival:bus,side:'origin'});}}
+      for(const group of destinationArrivals){for(const bus of group.rows){if(bus.routeNo&&!candidateMap.has(routeKey(bus)))candidateMap.set(routeKey(bus),{routeNo:String(bus.routeNo),suptNo:String(bus.suptNo??'0'),destinationStop:group.stop,arrival:bus,side:'destination'});}}
+      const routeCandidates=[...candidateMap.values()].slice(0,24);
+      const routeData=await Promise.all(routeCandidates.map(async r=>{try{const d=await api('/api/bus/getRouteBsta',{routeNo:r.routeNo,suptNo:r.suptNo});const rb=d.routeBsta||deepObjects(d).find(x=>Array.isArray(x.bsta));const seq=Array.isArray(rb?.bsta)?rb.bsta.slice().sort((a,b)=>Number(a.sqno)-Number(b.sqno)):[];return {...r,seq};}catch{return {...r,seq:[]};}}));
+      const routeMap=new Map(routeData.map(r=>[`${r.routeNo}|${r.suptNo}`,r]));
+      const direct=[];
+      for(const route of routeData.filter(r=>r.side==='origin'&&r.seq.length)){
+        for(const a of fromStops){const ai=route.seq.findIndex(s=>String(s.bstaSrvcId)===a.id);if(ai<0)continue;
+          for(const b of toStops){const bi=route.seq.findIndex(s=>String(s.bstaSrvcId)===b.id);if(bi>ai)direct.push({route,a,b,stops:bi-ai,eta:route.arrival?.resdlTime||''});}
+        }
+      }
+      direct.sort((a,b)=>a.stops-b.stops);
+      const transfers=[];
+      if(!direct.length){
+        const firstRoutes=routeData.filter(r=>r.side==='origin'&&r.seq.length),secondRoutes=routeData.filter(r=>r.side==='destination'&&r.seq.length);
+        for(const first of firstRoutes){for(const second of secondRoutes){if(first.routeNo===second.routeNo&&first.suptNo===second.suptNo)continue;
+          for(const a of fromStops){const ai=first.seq.findIndex(s=>String(s.bstaSrvcId)===a.id);if(ai<0)continue;
+            for(const b of toStops){const bi=second.seq.findIndex(s=>String(s.bstaSrvcId)===b.id);if(bi<0)continue;
+              const firstTail=first.seq.slice(ai+1),secondHead=second.seq.slice(0,bi).slice().reverse();
+              const transfer=firstTail.find(x=>secondHead.some(y=>String(y.bstaSrvcId)===String(x.bstaSrvcId)));
+              if(transfer){const ti=first.seq.findIndex(x=>String(x.bstaSrvcId)===String(transfer.bstaSrvcId));const tj=second.seq.findIndex(x=>String(x.bstaSrvcId)===String(transfer.bstaSrvcId));transfers.push({first,second,a,b,transfer,stops:(ti-ai)+(bi-tj),eta:first.arrival?.resdlTime||''});}
+            }
+          }
+        }}
+      }
+      transfers.sort((a,b)=>a.stops-b.stops);
+      const directHtml=direct.slice(0,3).map(x=>`<article class="route-card"><strong>${esc(x.route.routeNo)}번 버스 · 환승 없음</strong><p>${esc(x.a.name)} 승차 → ${esc(x.b.name)} 하차</p><div class="route-meta"><span>${x.stops}개 정류장</span>${x.eta?`<span>출발 정류장 도착예정 ${esc(x.eta)}</span>`:''}</div></article>`).join('');
+      const transferHtml=transfers.slice(0,2).map(x=>`<article class="route-card"><strong>${esc(x.first.routeNo)}번 → ${esc(x.second.routeNo)}번 · 1회 환승</strong><p>${esc(x.a.name)} 승차 → ${esc(x.transfer.bstaNm||'환승 정류장')} 환승 → ${esc(x.b.name)} 하차</p><div class="route-meta"><span>약 ${x.stops}개 정류장 이동</span>${x.eta?`<span>첫 버스 도착예정 ${esc(x.eta)}</span>`:''}</div></article>`).join('');
+      const routeHtml=directHtml||transferHtml;
+      const fallbackHtml=routeHtml?'':`<div class="notice">현재 도착정보에 잡힌 버스만으로 출발지부터 목적지까지 이어지는 직행·1회 환승 경로를 확인하지 못했습니다. 아래는 목적지 주변 정류장과 현재 도착정보입니다.</div>`;
+      const destHtml=destinationArrivals.map(group=>{const buses=group.rows.slice(0,4).map(bus=>`<p class="place-desc">${esc(bus.routeNo||'노선')}번 · ${esc(bus.drctNm||'')} ${bus.resdlTime?`· 도착예정 ${esc(bus.resdlTime)}`:''}${bus.resdlBstaCnt?` · ${esc(bus.resdlBstaCnt)}개 정류장 전`:''}</p>`).join('');return `<div class="place-card"><div class="place-name">${esc(group.stop.name)} · 목적지에서 ${Math.round(group.stop.distance)}m</div>${buses||'<p class="place-desc">현재 도착 예정 버스 정보 없음</p>'}</div>`;}).join('');
+      $('routeBusResults').innerHTML=(routeHtml?`<div class="section-head">추천 버스 경로</div>${routeHtml}`:'')+fallbackHtml+`<div class="section-head">목적지 주변 정류장</div>${destHtml}`;
+      allStops.forEach(stop=>L.circleMarker([stop.lat,stop.lon],{radius:6,color:toStops.some(x=>x.id===stop.id)?'#2875b9':'#26745b',fillColor:toStops.some(x=>x.id===stop.id)?'#5ca4dc':'#65a987',fillOpacity:.9,weight:2}).addTo(layers.bus).bindPopup(`<b>${esc(stop.name)}</b><br>${Math.round(stop.distance)}m`));
+      state.nearbyBusStops=toStops;
+    }catch(e){$('routeBusResults').innerHTML='<div class="notice">진주시 버스 경로 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>';}
+  }
+  $('routeBusResults').addEventListener('click',e=>{const b=e.target.closest('[data-stop-index]');if(!b)return;const x=state.nearbyBusStops?.[Number(b.dataset.stopIndex)];if(!x)return;map.setView([x.lat,x.lon],17);});
+  $('transitRouteBtn').addEventListener('click',async()=>{try{if(!state.destination){setStatus('routeStatus','먼저 탐색에서 목적지를 선택해 주세요.','warn');return;}if(!state.origin)await resolveInput('origin');setTab('directions');await showDestinationBuses();$('routeBusPanel').scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){setStatus('routeStatus',e.message,'err');}});
+
+
+  $('layerToggle').addEventListener('click',()=>$('layerPanel').classList.toggle('hidden'));
+  function toggleLayer(id,layer){if($(id).checked){if(!map.hasLayer(layer))layer.addTo(map);}else if(map.hasLayer(layer))map.removeLayer(layer);}
+  $('showPlaces').addEventListener('change',()=>toggleLayer('showPlaces',layers.places));$('showFood').addEventListener('change',()=>toggleLayer('showFood',layers.food));
+  $('mapReset').addEventListener('click',()=>{map.fitBounds(JINJU_BOUNDS,{padding:[18,18],maxZoom:12});$('mapHint').textContent='진주시 중심 범위로 돌아왔습니다.';});
+  $('map').addEventListener('dblclick',()=>{});
+  window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(),120));
+
+  loadTouristData().then(()=>loadOverpass());
+  // 관광지·식당의 추가 좌표는 사용자가 필요할 때 지도 주변 POI 검색으로 불러옵니다.
+  // 버스 노선은 목적지를 입력했을 때 후보만 보여주며, 교통정보는 자동차 경로를 찾은 뒤 주변 지점만 조회합니다.
+
+})();
+</script>
+</body>
+</html>
